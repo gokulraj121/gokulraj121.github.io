@@ -16,7 +16,14 @@ import {
 import { ToneMappingMode } from "postprocessing";
 import gsap from "gsap";
 
-
+// ─── Global Shockwave State ──────────────────────────────────────────────────
+export const shockwaveState = {
+  radius: 0,
+  active: false,
+  originY: 0,
+  power: 0,
+  cyclePhase: 0,
+};
 // ─── Easing helpers ───────────────────────────────────────────────────────────
 function easeInOutCubic(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -208,134 +215,6 @@ function DynamicLighting({ scrollRef }) {
       <pointLight ref={focusRef} position={[0, 1, 4]} intensity={12.0} color="#ffffff" distance={15} decay={2.0} />
     </>
   );
-}
-
-
-// ─────────────────────────────────────────────────────────────────────────────
-// DustParticles
-//
-// 3 000 tiny points that drift slowly through the air.
-// They are extremely dim in open space but become luminous when they
-// enter the spotlight cone — creating the Lusion-signature effect where
-// you can see the beam of light only through the dust it illuminates.
-//
-// Implementation:
-//   • Random positions in a sphere of radius DUST_RADIUS around origin
-//   • Each particle has a random drift velocity stored in an attribute
-//   • ShaderMaterial computes dot(particleDir, spotDir) to determine
-//     whether the particle is inside the spotlight cone
-//   • Particles inside the cone get a brightness boost (uSpotBoost)
-//   • A per-particle random lifetime offset prevents synchronised blinking
-//   • Revealed same timing as terrain (scroll > 35%)
-// ─────────────────────────────────────────────────────────────────────────────
-
-const DUST_COUNT  = 4000;
-const DUST_RADIUS = 8;   // cylinder radius around scene centre
-
-function DustParticles({ scrollRef }) {
-  const meshRef = useRef();
-
-  // Generate geometry once: positions + drift velocities + random phase
-  const [geometry, velBuffer] = useMemo(() => {
-    const pos   = new Float32Array(DUST_COUNT * 3);
-    const vel   = new Float32Array(DUST_COUNT * 3);
-    const phase = new Float32Array(DUST_COUNT);
-    const size  = new Float32Array(DUST_COUNT);
-
-    for (let i = 0; i < DUST_COUNT; i++) {
-      // Cylindrical distribution — wide XZ, tall Y, matches valley shape
-      const angle  = Math.random() * Math.PI * 2;
-      const radius = Math.sqrt(Math.random()) * DUST_RADIUS; // uniform radial
-      pos[i*3]   = Math.cos(angle) * radius;
-      pos[i*3+1] = (Math.random() * 2 - 1) * 5;  // Y: -5 to +5
-      pos[i*3+2] = Math.sin(angle) * radius;
-
-      // Very slow drift — tiny upward bias so particles float upward
-      vel[i*3]   = (Math.random() - 0.5) * 0.005;
-      vel[i*3+1] = Math.random() * 0.003 + 0.0005;
-      vel[i*3+2] = (Math.random() - 0.5) * 0.005;
-
-      phase[i] = Math.random() * Math.PI * 2;
-      size[i]  = 1.5 + Math.random() * 2.5; // 1.5–4 px per particle
-    }
-
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('aPhase',   new THREE.BufferAttribute(phase, 1));
-    geo.setAttribute('aSize',    new THREE.BufferAttribute(size,  1));
-    return [geo, vel];
-  }, []);
-
-  const material = useMemo(() => new THREE.ShaderMaterial({
-    uniforms: {
-      uTime:     { value: 0 },
-      uOpacity:  { value: 1.0 },
-      uSpotPos:  { value: new THREE.Vector3(0, 14, 4) },
-      uSpotDir:  { value: new THREE.Vector3(0, -1, -0.28).normalize() },
-      uCosAngle: { value: Math.cos(0.22) },
-    },
-    vertexShader: `
-      attribute float aPhase;
-      attribute float aSize;
-      uniform float uTime, uOpacity, uCosAngle;
-      uniform vec3  uSpotPos, uSpotDir;
-      varying float vAlpha;
-      varying vec3  vColor;
-
-      void main() {
-        vec3  toP    = normalize(position - uSpotPos);
-        float cosA   = dot(toP, uSpotDir);
-        float inCone = smoothstep(uCosAngle - 0.06, uCosAngle + 0.04, cosA);
-        float dFall  = 1.0 - smoothstep(4.0, 16.0, length(position - uSpotPos));
-        float beam   = inCone * dFall;
-
-        // Base brightness visible even outside beam (0.28 minimum)
-        float twinkle = 0.75 + 0.25 * sin(uTime * 1.2 + aPhase);
-        vAlpha = (0.28 + 0.72 * beam) * twinkle * uOpacity;
-        vColor = mix(vec3(0.55, 0.65, 0.80), vec3(0.95, 0.97, 1.0), beam);
-
-        gl_PointSize = aSize * (1.0 + beam * 1.8);
-        gl_Position  = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }`,
-    fragmentShader: `
-      varying float vAlpha;
-      varying vec3  vColor;
-      void main() {
-        float d = length(gl_PointCoord - 0.5) * 2.0;
-        if (d > 1.0) discard;
-        float soft = 1.0 - smoothstep(0.3, 1.0, d);
-        gl_FragColor = vec4(vColor, soft * vAlpha);
-      }`,
-    transparent: true,
-    depthWrite:  false,
-    blending:    THREE.AdditiveBlending,
-  }), []);
-
-  useFrame((state) => {
-    const sp = scrollRef.current;
-    material.uniforms.uTime.value    = state.clock.elapsedTime;
-    // Always at least 40% visible so particles show from scroll=0
-    material.uniforms.uOpacity.value = 0.4 + easeInOutCubic(sp) * 0.6;
-
-    const pos = geometry.attributes.position;
-    const vel = velBuffer;
-    for (let i = 0; i < DUST_COUNT; i++) {
-      let x = pos.array[i*3]   + vel[i*3];
-      let y = pos.array[i*3+1] + vel[i*3+1];
-      let z = pos.array[i*3+2] + vel[i*3+2];
-      // Radial wrap
-      if (x*x + z*z > DUST_RADIUS * DUST_RADIUS) { x *= -0.95; z *= -0.95; }
-      // Vertical loop: particles float up and reappear at bottom
-      if (y > 5.5)  y = -5.0;
-      if (y < -5.5) y =  5.0;
-      pos.array[i*3]   = x;
-      pos.array[i*3+1] = y;
-      pos.array[i*3+2] = z;
-    }
-    pos.needsUpdate = true;
-  });
-
-  return <points geometry={geometry} material={material} />;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -675,6 +554,27 @@ function SphereObject({ scrollRef }) {
     const t = state.clock.elapsedTime;
     const sp = easeInOutCubic(scrollRef.current);
     smoothY.current = smoothLerp(smoothY.current, sp * 1.6, Math.min(dt * 2.5, 1));
+    
+    // Update global shockwave state
+    // We emit an invisible pulse every 14 seconds for a delayed, dramatic effect
+    // 0-6s: Particles are born and drift outward
+    // 6-12s: Shockwave expands slowly
+    // 12-14s: Silence / Wait for reset
+    const cycle = (t % 14.0);
+    shockwaveState.active = true;
+    shockwaveState.originY = smoothY.current;
+    shockwaveState.cyclePhase = cycle;
+    
+    if (cycle > 6.0 && cycle < 12.0) {
+      // Expanding much slower: from 0 to 60 over 6 seconds
+      const waveT = (cycle - 6.0) / 6.0;
+      shockwaveState.radius = waveT * 60.0;
+      shockwaveState.power = 1.0 - waveT; // Fades out over the 6 seconds
+    } else {
+      shockwaveState.radius = 0;
+      shockwaveState.power = 0;
+    }
+
     if (meshRef.current) {
       meshRef.current.position.set(0, smoothY.current + Math.sin(t * 0.55) * 0.04, 0);
       meshRef.current.rotation.y += dt * 0.15;
@@ -909,6 +809,7 @@ function OverlayText({ scrollRef }) {
 // ─────────────────────────────────────────────────────────────────────────────
 function ZoomInTextOverlay({ scrollRef }) {
   const wrapRef  = useRef(null);
+  const shockRef = useRef(null);
   const eyeRef   = useRef(null);
   const h1Ref    = useRef(null);
   const subRef   = useRef(null);
@@ -963,7 +864,7 @@ function ZoomInTextOverlay({ scrollRef }) {
           to   { opacity: 1; transform: translateY(-50%); }
         }
       `}</style>
-
+      
       {/* Eyebrow */}
       <p
         ref={eyeRef}
@@ -1020,6 +921,7 @@ function ZoomInTextOverlay({ scrollRef }) {
 function LandscapeTextOverlay({ scrollRef }) {
 
   const wrapRef    = useRef(null);
+  const shockRef   = useRef(null);
   const labelRef   = useRef(null);
   const line1Ref   = useRef(null);
   const line2Ref   = useRef(null);
@@ -1061,6 +963,20 @@ function LandscapeTextOverlay({ scrollRef }) {
         descRef.current.style.transform = `translateY(${(1 - r4) * 30}px)`;
       }
 
+      // Shockwave hit effect
+      if (shockRef.current) {
+        let shockScale = 1.0;
+        let shockBlur = 0;
+        // Shockwave hits camera around radius 4.0
+        if (shockwaveState.radius > 4.0 && shockwaveState.radius < 9.0) {
+          const intensity = Math.max(0, 1.0 - Math.abs(shockwaveState.radius - 5.0) / 4.0) * shockwaveState.power;
+          shockScale = 1.0 + intensity * 0.04;
+          shockBlur = intensity * 5.0; 
+        }
+        shockRef.current.style.transform = `scale(${shockScale})`;
+        shockRef.current.style.filter = `blur(${shockBlur}px)`;
+      }
+
       rafId = requestAnimationFrame(tick);
     };
 
@@ -1084,7 +1000,8 @@ function LandscapeTextOverlay({ scrollRef }) {
         opacity: 0,
       }}
     >
-      {/* Eyebrow */}
+      <div ref={shockRef} style={{ transformOrigin: 'right center', willChange: 'transform, filter' }}>
+        {/* Eyebrow */}
       <p
         ref={labelRef}
         style={{
@@ -1151,6 +1068,7 @@ function LandscapeTextOverlay({ scrollRef }) {
         I don&apos;t decorate screens — I engineer presence.<br />
         Every project I ship is a calculated statement.
       </p>
+      </div>
     </div>
   );
 }
@@ -1179,10 +1097,150 @@ function SceneBackground() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// About Page
-// Uses a self-contained scroll container so Lenis never interferes.
+// OrbAgent — AI voice marketing agent powered by NVIDIA NIM
+// Only activates when the user reaches the landscape view (scroll > 35%)
+// The orb becomes clickable — user speaks a question, VGR replies via TTS
+// ─────────────────────────────────────────────────────────────────────────────
+function OrbAgent({ scrollRef }) {
+  const [isActive, setIsActive]     = useState(false);
+  const [agentState, setAgentState] = useState('idle'); // idle | connecting | listening | speaking
+  const [errorMsg, setErrorMsg]     = useState('');
+  const [callObject, setCallObject] = useState(null);
+  
+  const rafRef        = useRef(null);
+  const agentStateRef = useRef('idle');
+
+  const updateState = (s) => {
+    agentStateRef.current = s;
+    setAgentState(s);
+  };
+
+  // Monitor scroll — activate only in landscape view
+  useEffect(() => {
+    const tick = () => {
+      setIsActive(scrollRef.current > 0.35);
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
+  }, [scrollRef]);
+
+  // Clean up when leaving landscape view
+  useEffect(() => {
+    if (!isActive) {
+      if (callObject && typeof callObject.disconnect === 'function') {
+        callObject.disconnect();
+      }
+      updateState('idle');
+      setErrorMsg('');
+    }
+  }, [isActive, callObject]);
+
+  const startListening = async () => {
+    if (agentStateRef.current !== 'idle') return;
+
+    updateState('thinking'); // connecting state
+    setErrorMsg('');
+
+    try {
+      const { PipecatClient } = await import('@pipecat-ai/client-js');
+      const { WebSocketTransport, ProtobufFrameSerializer } = await import('@pipecat-ai/websocket-transport');
+
+      const pcClient = new PipecatClient({
+        transport: new WebSocketTransport({
+          serializer: new ProtobufFrameSerializer(),
+        }),
+        enableMic: true,
+        callbacks: {
+          onConnected: () => {
+            console.log('Connected to VGR WebSocket!');
+            updateState('listening');
+          },
+          onDisconnected: () => {
+            console.log('Disconnected from VGR WebSocket.');
+            updateState('idle');
+          },
+          // Rough state inference for speaking (if Pipecat client exposes events)
+          onMessage: (msg) => {
+            // Note: Advanced state mapping would go here
+          }
+        },
+      });
+      
+      setCallObject(pcClient);
+
+      await pcClient.connect({ 
+        ws_url: 'ws://localhost:8765/ws' 
+      });
+      
+    } catch (err) {
+      console.error(err);
+      setErrorMsg('Failed to connect. Ensure your backend is running.');
+      updateState('idle');
+    }
+  };
+
+  if (!isActive) return null;
+
+  return (
+    <div style={{ position: 'absolute', inset: 0, zIndex: 11, pointerEvents: 'none' }}>
+
+      {/* Invisible click zone — exactly over the orb. No ring, no text. */}
+      <div
+        onClick={startListening}
+        role="button"
+        aria-label="Talk to VGR AI agent"
+        style={{
+          position: 'absolute',
+          left: '50%', top: '40%',
+          transform: 'translate(-50%, -50%)',
+          width: 160, height: 160,
+          borderRadius: '50%',
+          background: 'transparent',
+          cursor: agentState === 'idle' ? 'pointer' : 'default',
+          pointerEvents: agentState === 'idle' ? 'all' : 'none',
+        }}
+      />
+
+      {/* Status indicator */}
+      {(agentState !== 'idle' || errorMsg) && (
+        <div style={{
+          position: 'absolute',
+          left: '50%', bottom: '12%',
+          transform: 'translateX(-50%)',
+          display: 'flex', flexDirection: 'column', gap: 10,
+          pointerEvents: 'none',
+          alignItems: 'center'
+        }}>
+          {agentState === 'thinking' && (
+            <div style={{ color: '#ce93d8', fontSize: 13, textShadow: '0 0 10px #ce93d8', letterSpacing: '0.1em' }}>
+              CONNECTING TO VGR...
+            </div>
+          )}
+          {agentState === 'listening' && (
+            <div style={{ color: '#ef5350', fontSize: 13, textShadow: '0 0 10px #ef5350', letterSpacing: '0.1em' }}>
+              ● LISTENING
+            </div>
+          )}
+          {agentState === 'speaking' && (
+            <div style={{ color: '#66bb6a', fontSize: 13, textShadow: '0 0 10px #66bb6a', letterSpacing: '0.1em' }}>
+              ▶ VGR IS SPEAKING
+            </div>
+          )}
+          {errorMsg && (
+            <div style={{ color: '#ef5350', fontSize: 12, textAlign: 'center', padding: '4px 0', textShadow: '0 0 10px #ef5350' }}>
+              {errorMsg}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
 // The container itself scrolls (not the body), so no page navigation occurs.
-// ─── ProfileSection (Animated Layout) ───────────────────────────────────────────
+// ─── ProfileSection (Original Animated Layout) ───────────────────────────────────────────
 function ProfileSection() {
   const sectionRef = useRef(null);
   const titleRef = useRef(null);
@@ -1193,11 +1251,9 @@ function ProfileSection() {
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
-        // Trigger animation when 30% of the section is visible
         if (entry.isIntersecting && !isVisible) {
           setIsVisible(true);
           
-          // Wait for the CSS reveal to finish, then start a continuous float animation
           setTimeout(() => {
             if (titleRef.current) {
               gsap.to(titleRef.current, { y: "-=15", duration: 3, yoyo: true, repeat: -1, ease: "sine.inOut" });
@@ -1238,9 +1294,8 @@ function ProfileSection() {
       {/* Top Greeting */}
       <div
         ref={titleRef}
+        className="about-text-title"
         style={{
-          position: "absolute",
-          top: "10%",
           zIndex: 3,
           opacity: isVisible ? 1 : 0,
           transform: isVisible ? "translateY(0)" : "translateY(40px)",
@@ -1263,12 +1318,8 @@ function ProfileSection() {
       {/* Left Text Block */}
       <div 
         ref={leftRef}
+        className="about-text-left"
         style={{
-          position: "absolute",
-          left: "8%",
-          top: "40%",
-          width: "25%",
-          minWidth: "250px",
           zIndex: 3,
           opacity: isVisible ? 1 : 0,
           transform: isVisible ? "translateX(0)" : "translateX(-40px)",
@@ -1290,12 +1341,8 @@ function ProfileSection() {
       {/* Right Text Block */}
       <div 
         ref={rightRef}
+        className="about-text-right"
         style={{
-          position: "absolute",
-          right: "8%",
-          top: "45%",
-          width: "25%",
-          minWidth: "250px",
           textAlign: "right",
           zIndex: 3,
           opacity: isVisible ? 1 : 0,
@@ -1321,7 +1368,7 @@ function ProfileSection() {
         alt="Gokulraj" 
         style={{ 
           maxWidth: "100%", 
-          maxHeight: "85vh", // Big and clear at the bottom
+          maxHeight: "85vh",
           objectFit: "contain",
           zIndex: 2, 
           pointerEvents: "none",
@@ -1333,6 +1380,319 @@ function ProfileSection() {
     </div>
   );
 }
+
+// ─── ResumeSection (Monochromatic Black & White with Nevera Typography) ───────────────────────────
+function ResumeSection() {
+  const sectionRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !isVisible) {
+          setIsVisible(true);
+        }
+      },
+      { threshold: 0.1 }
+    );
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, [isVisible]);
+
+  return (
+    <div
+      ref={sectionRef}
+      style={{
+        width: "100%",
+        backgroundColor: "#000000",
+        position: "relative",
+        zIndex: 20,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        padding: "6rem 2rem 8rem 2rem",
+        borderTop: "1px solid rgba(255, 255, 255, 0.1)",
+        overflow: "hidden"
+      }}
+    >
+      <div style={{ width: "100%", maxWidth: "1100px", display: "flex", flexDirection: "column", gap: "3.5rem" }}>
+        
+        {/* Section Header */}
+        <div style={{
+          textAlign: "center",
+          opacity: isVisible ? 1 : 0,
+          transform: isVisible ? "translateY(0)" : "translateY(30px)",
+          transition: "all 1s cubic-bezier(0.16, 1, 0.3, 1)"
+        }}>
+          <p style={{
+            fontFamily: "var(--font-mono)",
+            fontSize: "0.85rem",
+            color: "rgba(255, 255, 255, 0.5)",
+            letterSpacing: "0.3em",
+            textTransform: "uppercase",
+            margin: "0 0 0.8rem 0"
+          }}>
+            [ CURRICULUM VITAE ]
+          </p>
+          <h2 style={{
+            fontFamily: "var(--font-nevera)",
+            fontSize: "clamp(2.5rem, 5vw, 5rem)",
+            color: "#ffffff",
+            margin: 0,
+            textTransform: "uppercase",
+            letterSpacing: "-0.02em",
+            lineHeight: "1.0"
+          }}>
+            GOKUL RAJ V
+          </h2>
+          <p style={{
+            fontFamily: "var(--font-mono)",
+            fontSize: "1.1rem",
+            color: "#ffffff",
+            letterSpacing: "0.2em",
+            textTransform: "uppercase",
+            marginTop: "0.6rem"
+          }}>
+            UI / UX DESIGNER
+          </p>
+
+          {/* Contact Pills (Monochrome B&W) */}
+          <div style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            gap: "12px",
+            marginTop: "1.8rem"
+          }}>
+            <a href="mailto:rajgokul204@gmail.com" style={bwPillStyle}>
+              rajgokul204@gmail.com
+            </a>
+            <a href="tel:+919840761608" style={bwPillStyle}>
+              +91 98407 61608
+            </a>
+            <span style={bwPillStyle}>
+              Kallakurichi, Tamil Nadu
+            </span>
+            <a href="https://vgrinfo.vercel.app" target="_blank" rel="noopener noreferrer" style={bwPillStyle}>
+              vgrinfo.vercel.app
+            </a>
+            <a href="https://linkedin.com/in/gokul-raj-3812b3319" target="_blank" rel="noopener noreferrer" style={bwPillStyle}>
+              LinkedIn
+            </a>
+          </div>
+        </div>
+
+        {/* Profile Card */}
+        <div style={{
+          ...bwCardStyle,
+          opacity: isVisible ? 1 : 0,
+          transform: isVisible ? "translateY(0)" : "translateY(30px)",
+          transition: "all 1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s"
+        }}>
+          <h3 style={bwNeveraHeaderStyle}>PROFILE</h3>
+          <p style={{
+            fontFamily: "var(--font-sans)",
+            fontWeight: "300",
+            fontSize: "1.1rem",
+            color: "rgba(255, 255, 255, 0.75)",
+            lineHeight: "1.8",
+            margin: "0.8rem 0 0 0"
+          }}>
+            Freelance UI/UX Designer with 1 year of experience delivering 5 client projects across web and mobile products. Background spans computer technology and systems & operations management, bringing a structured, process-driven approach to research, wireframing, prototyping and interface design.
+          </p>
+        </div>
+
+        {/* Experience Card */}
+        <div style={{
+          ...bwCardStyle,
+          opacity: isVisible ? 1 : 0,
+          transform: isVisible ? "translateY(0)" : "translateY(30px)",
+          transition: "all 1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s"
+        }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem", marginBottom: "1.8rem" }}>
+            <div>
+              <h3 style={bwNeveraHeaderStyle}>EXPERIENCE</h3>
+              <h4 style={{
+                fontFamily: "var(--font-nevera)",
+                fontSize: "1.6rem",
+                color: "#ffffff",
+                margin: "0.6rem 0 0.2rem 0",
+                textTransform: "uppercase"
+              }}>
+                FREELANCE UI/UX DESIGNER
+              </h4>
+              <p style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.9rem",
+                color: "rgba(255, 255, 255, 0.5)",
+                margin: 0,
+                letterSpacing: "0.1em"
+              }}>
+                INDEPENDENT / SELF-EMPLOYED
+              </p>
+            </div>
+            <span style={{
+              border: "1px solid rgba(255, 255, 255, 0.3)",
+              color: "#ffffff",
+              padding: "0.4rem 1.2rem",
+              borderRadius: "100px",
+              fontSize: "0.85rem",
+              fontFamily: "var(--font-mono)"
+            }}>
+              2025 — PRESENT
+            </span>
+          </div>
+
+          <ul style={{ margin: 0, paddingLeft: "1.2rem", color: "rgba(255, 255, 255, 0.75)", fontFamily: "var(--font-sans)", lineHeight: "1.8", fontSize: "1.05rem" }}>
+            <li style={{ marginBottom: "0.8rem" }}>
+              Delivered end-to-end UI/UX design for 5 client projects spanning mobile apps, SaaS dashboards, e-commerce, and design systems.
+            </li>
+            <li style={{ marginBottom: "0.8rem" }}>
+              Led user research, wireframing, prototyping and usability testing to validate design decisions before handoff.
+            </li>
+            <li style={{ marginBottom: "0.8rem" }}>
+              Partnered directly with clients to translate business requirements into clear, user-centered interfaces.
+            </li>
+            <li>
+              Built reusable UI components and lightweight design systems to keep projects consistent and scalable.
+            </li>
+          </ul>
+        </div>
+
+        {/* 3-Column Grid: Tools, Skills, Process */}
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+          gap: "1.8rem",
+          opacity: isVisible ? 1 : 0,
+          transform: isVisible ? "translateY(0)" : "translateY(30px)",
+          transition: "all 1s cubic-bezier(0.16, 1, 0.3, 1) 0.4s"
+        }}>
+          {/* Design Tools */}
+          <div style={bwCardStyle}>
+            <h3 style={bwNeveraHeaderStyle}>DESIGN TOOLS</h3>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "1.2rem" }}>
+              {["Figma", "Adobe XD", "Framer", "Blender (Basics)"].map((tool, i) => (
+                <span key={i} style={bwTagStyle}>{tool}</span>
+              ))}
+            </div>
+          </div>
+
+          {/* Skills */}
+          <div style={bwCardStyle}>
+            <h3 style={bwNeveraHeaderStyle}>SKILLS</h3>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "1.2rem" }}>
+              {["UI Design", "UX Research", "Wireframing", "Prototyping", "Interaction Design", "Visual Design", "Design Thinking"].map((skill, i) => (
+                <span key={i} style={bwTagStyle}>{skill}</span>
+              ))}
+            </div>
+          </div>
+
+          {/* Process */}
+          <div style={bwCardStyle}>
+            <h3 style={bwNeveraHeaderStyle}>PROCESS</h3>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "1.2rem" }}>
+              {["Design Systems", "User Flows", "Usability Testing", "Systems & Ops Thinking"].map((proc, i) => (
+                <span key={i} style={bwTagStyle}>{proc}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Education Card */}
+        <div style={{
+          ...bwCardStyle,
+          opacity: isVisible ? 1 : 0,
+          transform: isVisible ? "translateY(0)" : "translateY(30px)",
+          transition: "all 1s cubic-bezier(0.16, 1, 0.3, 1) 0.5s"
+        }}>
+          <h3 style={bwNeveraHeaderStyle}>EDUCATION</h3>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: "1.8rem", marginTop: "1.5rem" }}>
+            <div style={{ borderLeft: "2px solid #ffffff", paddingLeft: "1.2rem" }}>
+              <h4 style={{
+                fontFamily: "var(--font-nevera)",
+                fontSize: "1.4rem",
+                color: "#ffffff",
+                margin: "0 0 0.3rem 0",
+                textTransform: "uppercase"
+              }}>
+                MBA — SYSTEMS & OPERATIONS
+              </h4>
+              <p style={{
+                fontFamily: "var(--font-sans)",
+                fontSize: "1rem",
+                color: "rgba(255, 255, 255, 0.6)",
+                margin: 0
+              }}>
+                Sathyabama University, Chennai
+              </p>
+            </div>
+
+            <div style={{ borderLeft: "2px solid #ffffff", paddingLeft: "1.2rem" }}>
+              <h4 style={{
+                fontFamily: "var(--font-nevera)",
+                fontSize: "1.4rem",
+                color: "#ffffff",
+                margin: "0 0 0.3rem 0",
+                textTransform: "uppercase"
+              }}>
+                B.SC. — COMPUTER TECHNOLOGY
+              </h4>
+              <p style={{
+                fontFamily: "var(--font-sans)",
+                fontSize: "1rem",
+                color: "rgba(255, 255, 255, 0.6)",
+                margin: 0
+              }}>
+                Hindusthan College of Arts & Science, Coimbatore
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+const bwCardStyle = {
+  backgroundColor: "rgba(10, 10, 10, 0.8)",
+  border: "1px solid rgba(255, 255, 255, 0.12)",
+  borderRadius: "12px",
+  padding: "2.2rem"
+};
+
+const bwNeveraHeaderStyle = {
+  fontFamily: "var(--font-nevera)",
+  fontSize: "1.5rem",
+  color: "#ffffff",
+  letterSpacing: "0.02em",
+  textTransform: "uppercase",
+  margin: 0
+};
+
+const bwPillStyle = {
+  backgroundColor: "rgba(255, 255, 255, 0.05)",
+  border: "1px solid rgba(255, 255, 255, 0.2)",
+  color: "#ffffff",
+  padding: "0.5rem 1.2rem",
+  borderRadius: "100px",
+  fontSize: "0.85rem",
+  fontFamily: "var(--font-mono)",
+  textDecoration: "none",
+  letterSpacing: "0.05em"
+};
+
+const bwTagStyle = {
+  backgroundColor: "rgba(255, 255, 255, 0.05)",
+  border: "1px solid rgba(255, 255, 255, 0.15)",
+  color: "#ffffff",
+  padding: "0.4rem 0.9rem",
+  borderRadius: "6px",
+  fontSize: "0.85rem",
+  fontFamily: "var(--font-mono)"
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The main About Page
@@ -1384,6 +1744,9 @@ export default function About() {
 
         {/* NEW PAGE SECTION: VGR Image & Intro */}
         <ProfileSection />
+
+        {/* RESUME & CREDENTIALS SECTION */}
+        <ResumeSection />
       </div>
 
       {/* Canvas is behind the scroll container but listens to it for pointer events */}
@@ -1404,10 +1767,7 @@ export default function About() {
       >
         <SceneBackground />
         <CameraRig        scrollRef={scrollRef} />
-        <SceneFog         scrollRef={scrollRef} />
         <DynamicLighting  scrollRef={scrollRef} />
-        <DustParticles    scrollRef={scrollRef} />
-        <GroundFog        scrollRef={scrollRef} />
         <LiquidStones     scrollRef={scrollRef} />
         <SphereObject     scrollRef={scrollRef} />
 

@@ -10,11 +10,6 @@ export default function VoiceAgent({ onClick }) {
   const containerRef = useRef(null);
   const eyeGroup = useRef(null);
 
-  // Dragging state
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState(false);
-  const dragStart = useRef({ x: 0, y: 0 });
-
   useEffect(() => {
     // Blinking logic
     const blink = () => {
@@ -86,42 +81,9 @@ export default function VoiceAgent({ onClick }) {
     };
   }, []);
 
-  const handlePointerDown = (e) => {
-    setIsDragging(true);
-    dragStart.current = {
-      x: e.clientX - position.x,
-      y: e.clientY - position.y
-    };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-
-  const handlePointerMove = (e) => {
-    if (!isDragging) return;
-    setPosition({
-      x: e.clientX - dragStart.current.x,
-      y: e.clientY - dragStart.current.y
-    });
-  };
-
-  const handlePointerUp = (e) => {
-    setIsDragging(false);
-    e.currentTarget.releasePointerCapture(e.pointerId);
-  };
-
   return (
-    <div 
-      className={styles.draggableWrapper}
-      style={{
-        transform: `translate(${position.x}px, ${position.y}px)`,
-        cursor: isDragging ? 'grabbing' : 'grab',
-        zIndex: isDragging ? 100 : 10
-      }}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
-    >
-      <div className={styles.agentWrapper} onClick={!isDragging ? onClick : undefined}>
+    <div className={styles.draggableWrapper}>
+      <div className={styles.agentWrapper} onClick={onClick}>
         <div className={styles.liquidRing} />
         <div className={styles.iceFace} ref={containerRef}>
           <div className={styles.eyeContainer} ref={eyeGroup}>

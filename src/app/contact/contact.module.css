@@ -167,6 +167,14 @@ textarea.lineInput {
   transform: translate(-50%, -50%) scale(1);
 }
 
+/* ─── BUTTON WRAPPER ────────────────────────────────────────────────────────── */
+.buttonWrapper {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
 /* ─── RESPONSIVE ─────────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
   .splitContainer {
@@ -181,5 +189,25 @@ textarea.lineInput {
 
   .rightCol {
     padding-left: 0;
+    align-items: center;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .headline {
+    font-size: clamp(2.5rem, 10vw, 3.5rem);
+  }
+  
+  .buttonWrapper {
+    gap: 0.5rem;
+    justify-content: flex-start;
+  }
+
+  .rightCol {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
   }
 }

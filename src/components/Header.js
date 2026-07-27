@@ -78,22 +78,22 @@ export default function Header() {
 
   if (!isReady) return null;
 
-  // Work and About use cinematic dark backgrounds; the rest of the site is light.
+  // Work and About use custom backgrounds; the rest of the site is light.
   const isLightMode = pathname !== "/about";
   const headerStyle = {
     "--logo-color": isLightMode ? "#000000" : "#ffffff",
     "--widget-color": isLightMode ? "#000000" : "#ffffff",
-    "--btn-bg": isLightMode ? "#000000" : "#ffffff",
-    "--btn-text": isLightMode ? "#ffffff" : "#000000",
-    "--btn-border": isLightMode ? "#000000" : "rgba(255, 255, 255, 0.2)",
+    "--btn-bg": isLightMode ? "rgba(255, 255, 255, 0.3)" : "rgba(0, 0, 0, 0.3)",
+    "--btn-text": isLightMode ? "#000000" : "#ffffff",
+    "--btn-border": isLightMode ? "rgba(0, 0, 0, 0.1)" : "rgba(255, 255, 255, 0.2)",
   };
 
   return (
-    <header style={headerStyle}>
+    <header className={styles.headerContainer} style={headerStyle}>
       <div className={styles.logo} ref={logoRef}>
         <TransitionLink href="/" style={{ textDecoration: 'none', color: 'inherit' }}>VGR</TransitionLink>
       </div>
-      <div style={{ position: 'absolute', top: '40px', right: '400px', zIndex: 100 }}>
+      <div className={styles.menuBtnContainer}>
         <MagneticButton intensity={0.6}>
           <button 
             className={styles.magneticMenuBtn}

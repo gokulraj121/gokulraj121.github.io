@@ -1,10 +1,10 @@
 .liquidGlassButton {
-  background: var(--btn-bg, #000000);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--btn-border, rgba(255, 255, 255, 0.1));
+  background: var(--btn-bg, rgba(255, 255, 255, 0.05));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--btn-border, rgba(255, 255, 255, 0.2));
   border-radius: 40px;
-  padding: 14px 32px;
+  padding: 12px 28px;
   color: var(--btn-text, #ffffff);
   font-family: var(--font-nevera), var(--font-sans);
   font-size: 0.85rem;
@@ -15,15 +15,13 @@
   transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
   position: relative;
   overflow: hidden;
-  box-shadow: 
-    0 4px 24px -1px rgba(0, 0, 0, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 4px 24px -1px rgba(0, 0, 0, 0.04);
 }
 
-.liquidGlassButton::before {
+.liquidGlassButton::after {
   content: '';
   position: absolute;
   top: 0;
@@ -33,26 +31,42 @@
   background: linear-gradient(
     to right,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.8) 50%,
+    rgba(255, 255, 255, 0.3) 50%,
     rgba(255, 255, 255, 0) 100%
   );
   transform: skewX(-25deg);
   transition: left 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+  z-index: 0;
 }
 
-.liquidGlassButton:hover::before {
+.liquidGlassButton:hover::after {
   left: 150%;
 }
 
 .liquidGlassButton:hover {
-  background: rgba(0, 0, 0, 0.06);
-  box-shadow: 
-    0 8px 32px -2px rgba(0, 0, 0, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  background: var(--logo-color);
+  color: var(--btn-bg);
   transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border-color: transparent;
 }
 
 .buttonText {
   position: relative;
   z-index: 1;
+}
+
+@media (max-width: 768px) {
+  .liquidGlassButton {
+    padding: 10px 20px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .liquidGlassButton {
+    padding: 8px 16px;
+    font-size: 0.65rem;
+    border-radius: 30px;
+  }
 }

@@ -76,14 +76,7 @@ export default function Contact() {
             Whether you have a fully formed vision or just a rough idea, I'm here to bring it to life with precision and style.
           </p>
 
-          <div className="hero-fade" style={{ 
-            opacity: 0, 
-            transform: "translateY(20px)", 
-            display: "flex", 
-            gap: "1rem", 
-            flexWrap: "wrap",
-            marginTop: "1rem" 
-          }}>
+          <div className={`${styles.buttonWrapper} hero-fade`} style={{ opacity: 0, transform: "translateY(20px)" }}>
             <LiquidGlassButton href="mailto:rajgokul204@gmail.com">
               Gmail
             </LiquidGlassButton>
@@ -107,6 +100,7 @@ export default function Contact() {
         </div>
 
       </div>
+
     </main>
   );
 }

@@ -33,6 +33,7 @@
 html {
   height: 100%;
 }
+/* Trigger HMR */
 
 html,
 body {
@@ -40,6 +41,13 @@ body {
   overflow-x: hidden;
   background-color: var(--background);
   color: var(--foreground);
+}
+
+html.dark-page,
+body.dark-page,
+body:has(main[data-dark="true"]) {
+  background-color: #050505 !important;
+  background: #050505 !important;
 }
 
 body {
@@ -155,17 +163,56 @@ a {
   line-height: 1.5;
 }
 
-/* Activate Blocker on Mobile Portrait */
-@media (max-width: 768px) and (orientation: portrait) {
-  #portrait-blocker {
-    display: flex;
-  }
-  #main-content-wrapper {
-    display: none !important;
-  }
-}
+/* Activate Blocker on Mobile Portrait removed to allow mobile responsiveness */
 
 /* Hide scrollbar on about page scroll container */
 .about-scroll-capture::-webkit-scrollbar {
   display: none;
+}
+
+/* About Page Profile Section */
+.about-text-title {
+  position: absolute;
+  top: 10%;
+}
+
+.about-text-left {
+  position: absolute;
+  left: 8%;
+  top: 40%;
+  width: 25%;
+  min-width: 250px;
+}
+
+.about-text-right {
+  position: absolute;
+  right: 8%;
+  top: 45%;
+  width: 25%;
+  min-width: 250px;
+}
+
+@media (max-width: 768px) {
+  .about-text-left, .about-text-right {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    width: 90%;
+    min-width: auto;
+    text-align: center !important;
+    margin-bottom: 2rem;
+    z-index: 10;
+  }
+  
+  .about-text-left {
+    margin-top: 15vh;
+  }
+
+  .about-text-title {
+    position: relative;
+    top: auto;
+    margin-top: 5vh;
+    text-align: center;
+  }
 }

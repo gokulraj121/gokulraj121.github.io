@@ -10,6 +10,8 @@
     "render:work-background": "remotion render remotion/src/index.jsx ObsidianSignal public/videos/obsidian-signal-work-loop.mp4 --codec=h264 --crf=12"
   },
   "dependencies": {
+    "@pipecat-ai/client-js": "^1.13.0",
+    "@pipecat-ai/websocket-transport": "^1.7.1",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
     "@react-three/postprocessing": "^3.0.4",
@@ -20,7 +22,8 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "simplex-noise": "^4.0.3",
-    "three": "^0.185.1"
+    "three": "^0.185.1",
+    "unicornstudio-react": "^2.2.8"
   },
   "devDependencies": {
     "eslint": "^9",
