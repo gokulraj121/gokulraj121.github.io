@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import AwwwardsCarousel from "../../components/AwwwardsCarousel";
@@ -19,24 +19,46 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-function WorkContentOverlay({ progressRef }) {
-  const contentRef = useRef(null);
+// ─── Interactive 3D Work Deck (Appears after portal flythrough) ───────────────────────
+function InteractiveWorkDeck({ progressRef, targetRef }) {
+  const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [activeService, setActiveService] = useState(0);
+  const [activeSectionIdx, setActiveSectionIdx] = useState(0);
+  const [deckProgress, setDeckProgress] = useState(0);
+  const deckRef = useRef(null);
+
+  const sections = [
+    { id: "overview", label: "01 OVERVIEW", targetP: 1.1 },
+    { id: "services", label: "02 SERVICES", targetP: 2.0 },
+    { id: "process",  label: "03 PROCESS",  targetP: 2.9 },
+    { id: "privacy",  label: "04 PRIVACY",  targetP: 3.8 },
+    { id: "reviews",  label: "05 REVIEWS",  targetP: 4.7 },
+    { id: "contact",  label: "06 CONTACT",  targetP: 5.6 },
+  ];
 
   useEffect(() => {
     let rafId;
     const tick = () => {
-      if (contentRef.current && progressRef.current !== undefined) {
+      if (progressRef.current !== undefined) {
         const p = progressRef.current;
-        // Fade in work content seamlessly as portal expands (p = 0.35 -> 0.75) with zero empty gap
-        const reveal = Math.min(Math.max((p - 0.35) / 0.4, 0), 1.0);
-        
-        // As p goes past 0.75, content translates upward smoothly
-        const scrollDist = Math.max(p - 0.75, 0);
-        const translateY = -scrollDist * 350;
+        setDeckProgress(p);
 
-        contentRef.current.style.opacity = String(reveal);
-        contentRef.current.style.pointerEvents = reveal > 0.3 ? "all" : "none";
-        contentRef.current.style.transform = `translate(-50%, ${translateY}px)`;
+        // Stage mapping across scroll progress (0.75 -> 6.5)
+        if (p < 0.75) {
+          setActiveSectionIdx(-1);
+        } else if (p < 1.6) {
+          setActiveSectionIdx(0);
+        } else if (p < 2.5) {
+          setActiveSectionIdx(1);
+        } else if (p < 3.4) {
+          setActiveSectionIdx(2);
+        } else if (p < 4.3) {
+          setActiveSectionIdx(3);
+        } else if (p < 5.2) {
+          setActiveSectionIdx(4);
+        } else {
+          setActiveSectionIdx(5);
+        }
       }
       rafId = requestAnimationFrame(tick);
     };
@@ -44,347 +66,426 @@ function WorkContentOverlay({ progressRef }) {
     return () => cancelAnimationFrame(rafId);
   }, [progressRef]);
 
+  if (deckProgress < 0.35) return null;
+
+  const deckVisibility = Math.min(Math.max((deckProgress - 0.35) / 0.4, 0), 1.0);
+
+  const jumpToStage = (targetP) => {
+    if (targetRef) {
+      targetRef.current = targetP;
+    }
+  };
+
   return (
     <div
-      ref={contentRef}
+      ref={deckRef}
       style={{
         position: "fixed",
-        top: "8vh",
-        left: "50%",
-        transform: "translate(-50%, 0px)",
-        width: "90%",
-        maxWidth: "1100px",
+        inset: 0,
         zIndex: 10,
-        opacity: 0,
-        pointerEvents: "none",
-        color: "#000000",
-        paddingBottom: "10rem",
-        willChange: "transform, opacity"
+        opacity: deckVisibility,
+        pointerEvents: deckVisibility > 0.3 ? "all" : "none",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "5vh 1.5rem",
+        overflow: "hidden"
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: "3.5rem" }}>
+      {/* Interactive Navigation HUD (Top Floating Pill) */}
+      <div
+        style={{
+          position: "fixed",
+          top: "4.8rem",
+          zIndex: 30,
+          display: "flex",
+          gap: "6px",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          backgroundColor: "rgba(255, 255, 255, 0.95)",
+          backdropFilter: "blur(16px)",
+          border: "1.5px solid #000000",
+          borderRadius: "100px",
+          padding: "5px 10px",
+          boxShadow: "0 10px 30px rgba(0,0,0,0.12)",
+          transition: "all 0.4s ease"
+        }}
+      >
+        {sections.map((sec, idx) => {
+          const isActive = idx === activeSectionIdx;
+          return (
+            <button
+              key={sec.id}
+              onClick={() => jumpToStage(sec.targetP)}
+              style={{
+                backgroundColor: isActive ? "#000000" : "transparent",
+                color: isActive ? "#ffffff" : "#000000",
+                border: "none",
+                borderRadius: "100px",
+                padding: "6px 14px",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.75rem",
+                letterSpacing: "0.08em",
+                fontWeight: isActive ? "600" : "400",
+                cursor: "pointer",
+                transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
+              }}
+            >
+              {sec.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 3D Stage Deck Container */}
+      <div style={{
+        width: "100%",
+        maxWidth: "1050px",
+        height: "72vh",
+        position: "relative",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        marginTop: "3rem"
+      }}>
         
-        {/* 1. Hero Identity & Role */}
-        <div style={{
-          backgroundColor: "#000000",
-          color: "#ffffff",
-          borderRadius: "20px",
-          padding: "3rem 2.5rem",
-          boxShadow: "0 20px 40px rgba(0,0,0,0.15)"
-        }}>
-          <p style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: "0.85rem",
-            color: "rgba(255, 255, 255, 0.6)",
-            letterSpacing: "0.25em",
-            textTransform: "uppercase",
-            margin: "0 0 0.8rem 0"
-          }}>
-            [ PORTFOLIO / WORK OVERVIEW ]
-          </p>
-          <h2 style={{
-            fontFamily: "var(--font-nevera)",
-            fontSize: "clamp(2rem, 4vw, 3.8rem)",
-            margin: "0 0 1rem 0",
-            letterSpacing: "-0.02em",
-            lineHeight: "1.1",
-            textTransform: "uppercase"
-          }}>
-            {HERO_IDENTITY.role}
-          </h2>
-          <p style={{
-            fontFamily: "var(--font-sans)",
-            fontSize: "1.15rem",
-            color: "rgba(255, 255, 255, 0.8)",
-            lineHeight: "1.7",
-            maxWidth: "75ch",
-            margin: "0 0 2rem 0"
-          }}>
-            {HERO_IDENTITY.mission}
-          </p>
-
-          {/* Stats Bar */}
+        {/* Stage 1: Overview & Metrics */}
+        <StageCard isActive={activeSectionIdx === 0}>
           <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-            gap: "1.5rem",
-            borderTop: "1px solid rgba(255, 255, 255, 0.15)",
-            paddingTop: "1.8rem"
+            backgroundColor: "#000000",
+            color: "#ffffff",
+            borderRadius: "24px",
+            padding: "2.8rem 2.4rem",
+            width: "100%",
+            boxShadow: "0 30px 60px rgba(0,0,0,0.25)"
           }}>
-            {STATS.map((stat, i) => (
-              <div key={i}>
-                <div style={{
-                  fontFamily: "var(--font-nevera)",
-                  fontSize: "2.2rem",
-                  color: "#ffffff"
-                }}>
-                  {stat.value}
+            <p style={stageBadgeStyle}>01 / OVERVIEW</p>
+            <h2 style={{
+              fontFamily: "var(--font-nevera)",
+              fontSize: "clamp(2rem, 4.5vw, 3.8rem)",
+              margin: "0 0 0.8rem 0",
+              lineHeight: "1.05",
+              textTransform: "uppercase"
+            }}>
+              {HERO_IDENTITY.role}
+            </h2>
+            <p style={{
+              fontFamily: "var(--font-sans)",
+              fontSize: "1.1rem",
+              color: "rgba(255,255,255,0.8)",
+              lineHeight: "1.7",
+              marginBottom: "2rem",
+              maxWidth: "75ch"
+            }}>
+              {HERO_IDENTITY.mission}
+            </p>
+
+            <div style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
+              gap: "1.2rem",
+              borderTop: "1px solid rgba(255,255,255,0.15)",
+              paddingTop: "1.5rem"
+            }}>
+              {STATS.map((s, i) => (
+                <div key={i} style={interactiveStatCardStyle}>
+                  <div style={{ fontFamily: "var(--font-nevera)", fontSize: "2.3rem", color: "#ffffff" }}>
+                    {s.value}
+                  </div>
+                  <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.78rem", color: "rgba(255,255,255,0.6)", marginTop: "0.3rem" }}>
+                    {s.label}
+                  </div>
                 </div>
-                <div style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "0.8rem",
-                  color: "rgba(255, 255, 255, 0.6)",
-                  letterSpacing: "0.08em",
-                  marginTop: "0.2rem"
-                }}>
-                  {stat.label}
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        </StageCard>
 
-        {/* 2. Services Grid */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-          <h3 style={{
-            fontFamily: "var(--font-nevera)",
-            fontSize: "2rem",
-            color: "#000000",
-            textTransform: "uppercase",
-            margin: 0
-          }}>
-            CORE SERVICES
-          </h3>
+        {/* Stage 2: Core Services Matrix */}
+        <StageCard isActive={activeSectionIdx === 1}>
           <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-            gap: "1.5rem"
+            backgroundColor: "#ffffff",
+            border: "2px solid #000000",
+            borderRadius: "24px",
+            padding: "2.5rem 2.2rem",
+            width: "100%",
+            boxShadow: "0 30px 60px rgba(0,0,0,0.12)"
           }}>
-            {SERVICES.map((srv, i) => (
-              <div key={i} style={{
-                backgroundColor: "#ffffff",
-                border: "2px solid #000000",
-                borderRadius: "16px",
-                padding: "2rem",
-                boxShadow: "0 10px 25px rgba(0,0,0,0.05)"
-              }}>
-                <div style={{ fontSize: "1.8rem", marginBottom: "0.8rem", color: "#000000" }}>
-                  {srv.icon}
-                </div>
-                <h4 style={{
-                  fontFamily: "var(--font-nevera)",
-                  fontSize: "1.3rem",
-                  color: "#000000",
-                  margin: "0 0 1rem 0",
-                  textTransform: "uppercase"
-                }}>
-                  {srv.title}
-                </h4>
-                <ul style={{
-                  margin: 0,
-                  paddingLeft: "1rem",
-                  color: "#333333",
-                  fontFamily: "var(--font-sans)",
-                  fontSize: "0.95rem",
-                  lineHeight: "1.7"
-                }}>
-                  {srv.items.map((item, j) => (
-                    <li key={j}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap", gap: "1rem" }}>
+              <p style={{ ...stageBadgeStyle, color: "#000000", border: "1.5px solid #000000", margin: 0 }}>02 / SERVICES</p>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.8rem", color: "#444444" }}>CLICK OR HOVER A SERVICE TO INSPECT</span>
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "1.2rem" }}>
+              {SERVICES.map((srv, idx) => {
+                const isSelected = activeService === idx;
+                return (
+                  <div
+                    key={idx}
+                    onClick={() => setActiveService(idx)}
+                    onMouseEnter={() => setActiveService(idx)}
+                    style={{
+                      backgroundColor: isSelected ? "#000000" : "rgba(0,0,0,0.03)",
+                      color: isSelected ? "#ffffff" : "#000000",
+                      border: "1.5px solid #000000",
+                      borderRadius: "16px",
+                      padding: "1.5rem",
+                      cursor: "pointer",
+                      transform: isSelected ? "translateY(-4px)" : "translateY(0)",
+                      boxShadow: isSelected ? "0 12px 24px rgba(0,0,0,0.2)" : "none",
+                      transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)"
+                    }}
+                  >
+                    <div style={{ fontSize: "1.6rem", marginBottom: "0.5rem" }}>{srv.icon}</div>
+                    <h4 style={{ fontFamily: "var(--font-nevera)", fontSize: "1.2rem", margin: "0 0 0.8rem 0", textTransform: "uppercase" }}>{srv.title}</h4>
+                    <ul style={{ margin: 0, paddingLeft: "1rem", fontSize: "0.85rem", opacity: isSelected ? 0.95 : 0.75, lineHeight: "1.6" }}>
+                      {srv.items.map((it, j) => (
+                        <li key={j}>{it}</li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </StageCard>
 
-        {/* 3. Process Steps */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-          <h3 style={{
-            fontFamily: "var(--font-nevera)",
-            fontSize: "2rem",
-            color: "#000000",
-            textTransform: "uppercase",
-            margin: 0
-          }}>
-            DEVELOPMENT PROCESS
-          </h3>
+        {/* Stage 3: Interactive Process Timeline */}
+        <StageCard isActive={activeSectionIdx === 2}>
           <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-            gap: "1.5rem"
+            backgroundColor: "#000000",
+            color: "#ffffff",
+            borderRadius: "24px",
+            padding: "2.6rem 2.2rem",
+            width: "100%",
+            boxShadow: "0 30px 60px rgba(0,0,0,0.25)"
           }}>
-            {PROCESS_STEPS.map((step, i) => (
-              <div key={i} style={{
-                backgroundColor: "#000000",
-                color: "#ffffff",
-                borderRadius: "16px",
-                padding: "2rem"
-              }}>
-                <span style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "0.85rem",
-                  color: "rgba(255,255,255,0.5)",
-                  letterSpacing: "0.2em"
-                }}>
-                  STEP {step.step}
-                </span>
-                <h4 style={{
-                  fontFamily: "var(--font-nevera)",
-                  fontSize: "1.25rem",
-                  color: "#ffffff",
-                  margin: "0.5rem 0 0.8rem 0",
-                  textTransform: "uppercase"
-                }}>
-                  {step.title}
-                </h4>
-                <p style={{
-                  fontFamily: "var(--font-sans)",
-                  fontSize: "0.95rem",
-                  color: "rgba(255,255,255,0.75)",
-                  lineHeight: "1.6",
-                  margin: 0
-                }}>
-                  {step.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
+            <p style={stageBadgeStyle}>03 / DEVELOPMENT PROCESS</p>
+            <h3 style={{ fontFamily: "var(--font-nevera)", fontSize: "2rem", marginBottom: "1.8rem", textTransform: "uppercase", margin: "0 0 1.5rem 0" }}>
+              FROM VISION TO DEPLOYMENT
+            </h3>
 
-        {/* 4. Client Privacy & NDA Note */}
-        <div style={{
-          backgroundColor: "#ffffff",
-          border: "2px solid #000000",
-          borderRadius: "20px",
-          padding: "2.5rem",
-          boxShadow: "0 10px 30px rgba(0,0,0,0.08)"
-        }}>
-          <h3 style={{
-            fontFamily: "var(--font-nevera)",
-            fontSize: "1.6rem",
-            color: "#000000",
-            margin: "0 0 1rem 0",
-            textTransform: "uppercase"
-          }}>
-            {CLIENT_PRIVACY_NOTE.title}
-          </h3>
-          <p style={{
-            fontFamily: "var(--font-sans)",
-            fontSize: "1.05rem",
-            color: "#222222",
-            lineHeight: "1.8",
-            margin: 0
-          }}>
-            {CLIENT_PRIVACY_NOTE.content}
-          </p>
-        </div>
-
-        {/* 5. Client Testimonials */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-          <h3 style={{
-            fontFamily: "var(--font-nevera)",
-            fontSize: "2rem",
-            color: "#000000",
-            textTransform: "uppercase",
-            margin: 0
-          }}>
-            CLIENT TESTIMONIALS
-          </h3>
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-            gap: "1.5rem"
-          }}>
-            {TESTIMONIALS.map((t, i) => (
-              <div key={i} style={{
-                backgroundColor: "#000000",
-                color: "#ffffff",
-                borderRadius: "16px",
-                padding: "2rem",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between"
-              }}>
-                <p style={{
-                  fontFamily: "var(--font-sans)",
-                  fontSize: "1rem",
-                  fontStyle: "italic",
-                  color: "rgba(255,255,255,0.85)",
-                  lineHeight: "1.7",
-                  margin: "0 0 1.5rem 0"
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "1.2rem" }}>
+              {PROCESS_STEPS.map((step, i) => (
+                <div key={i} style={{
+                  backgroundColor: "rgba(255,255,255,0.06)",
+                  border: "1px solid rgba(255,255,255,0.2)",
+                  borderRadius: "16px",
+                  padding: "1.5rem",
+                  transition: "all 0.3s ease"
                 }}>
-                  "{t.quote}"
-                </p>
-                <div>
-                  <h5 style={{
-                    fontFamily: "var(--font-nevera)",
-                    fontSize: "1.1rem",
-                    color: "#ffffff",
-                    margin: 0,
-                    textTransform: "uppercase"
-                  }}>
-                    {t.author}
-                  </h5>
-                  <p style={{
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "0.8rem",
-                    color: "rgba(255,255,255,0.5)",
-                    margin: "0.2rem 0 0 0"
-                  }}>
-                    {t.role}
+                  <div style={{ fontFamily: "var(--font-mono)", fontSize: "0.8rem", color: "rgba(255,255,255,0.5)", marginBottom: "0.4rem" }}>
+                    STEP {step.step}
+                  </div>
+                  <h4 style={{ fontFamily: "var(--font-nevera)", fontSize: "1.15rem", color: "#ffffff", margin: "0 0 0.6rem 0", textTransform: "uppercase" }}>
+                    {step.title}
+                  </h4>
+                  <p style={{ fontFamily: "var(--font-sans)", fontSize: "0.88rem", color: "rgba(255,255,255,0.75)", lineHeight: "1.6", margin: 0 }}>
+                    {step.desc}
                   </p>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        </StageCard>
 
-        {/* 6. Contact CTA */}
-        <div style={{
-          backgroundColor: "#000000",
-          color: "#ffffff",
-          borderRadius: "20px",
-          padding: "3.5rem 2.5rem",
-          textAlign: "center",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: "1.2rem"
-        }}>
-          <h3 style={{
-            fontFamily: "var(--font-nevera)",
-            fontSize: "clamp(2rem, 4vw, 3.5rem)",
-            margin: 0,
-            textTransform: "uppercase",
-            letterSpacing: "-0.02em"
+        {/* Stage 4: Client Privacy & NDA Note */}
+        <StageCard isActive={activeSectionIdx === 3}>
+          <div style={{
+            backgroundColor: "#ffffff",
+            border: "2px solid #000000",
+            borderRadius: "24px",
+            padding: "2.8rem 2.4rem",
+            width: "100%",
+            boxShadow: "0 30px 60px rgba(0,0,0,0.12)"
           }}>
-            {CONTACT_CTA.headline}
-          </h3>
-          <p style={{
-            fontFamily: "var(--font-sans)",
-            fontSize: "1.1rem",
-            color: "rgba(255,255,255,0.75)",
-            maxWidth: "50ch",
-            margin: 0
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "1.2rem" }}>
+              <span style={{ fontSize: "1.8rem" }}>🔒</span>
+              <p style={{ ...stageBadgeStyle, color: "#000000", border: "1.5px solid #000000", margin: 0 }}>04 / SECURITY & NDAS</p>
+            </div>
+            <h3 style={{ fontFamily: "var(--font-nevera)", fontSize: "2rem", color: "#000000", margin: "0 0 1rem 0", textTransform: "uppercase" }}>
+              {CLIENT_PRIVACY_NOTE.title}
+            </h3>
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "1.08rem", color: "#111111", lineHeight: "1.8", margin: 0 }}>
+              {CLIENT_PRIVACY_NOTE.content}
+            </p>
+          </div>
+        </StageCard>
+
+        {/* Stage 5: Client Testimonials */}
+        <StageCard isActive={activeSectionIdx === 4}>
+          <div style={{
+            backgroundColor: "#000000",
+            color: "#ffffff",
+            borderRadius: "24px",
+            padding: "2.6rem 2.2rem",
+            width: "100%",
+            boxShadow: "0 30px 60px rgba(0,0,0,0.25)"
           }}>
-            {CONTACT_CTA.subtext}
-          </p>
-          <a
-            href="/contact"
-            style={{
-              display: "inline-block",
-              marginTop: "1rem",
-              backgroundColor: "#ffffff",
-              color: "#000000",
-              padding: "0.9rem 2.2rem",
-              borderRadius: "100px",
-              fontFamily: "var(--font-mono)",
-              fontWeight: "bold",
-              fontSize: "0.9rem",
-              letterSpacing: "0.1em",
-              textDecoration: "none",
+            <p style={stageBadgeStyle}>05 / CLIENT TESTIMONIALS</p>
+            
+            {/* Interactive Client Tabs */}
+            <div style={{ display: "flex", gap: "10px", margin: "1.2rem 0 1.5rem 0", flexWrap: "wrap" }}>
+              {TESTIMONIALS.map((t, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setActiveTestimonial(idx)}
+                  style={{
+                    backgroundColor: activeTestimonial === idx ? "#ffffff" : "rgba(255,255,255,0.1)",
+                    color: activeTestimonial === idx ? "#000000" : "#ffffff",
+                    border: "none",
+                    borderRadius: "100px",
+                    padding: "0.5rem 1.2rem",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.85rem",
+                    fontWeight: activeTestimonial === idx ? "600" : "400",
+                    cursor: "pointer",
+                    transition: "all 0.3s ease"
+                  }}
+                >
+                  {t.author}
+                </button>
+              ))}
+            </div>
+
+            {/* Active Testimonial Card */}
+            <div style={{
+              backgroundColor: "rgba(255,255,255,0.05)",
+              border: "1px solid rgba(255,255,255,0.15)",
+              borderRadius: "16px",
+              padding: "2rem",
+              minHeight: "170px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between"
+            }}>
+              <p style={{
+                fontFamily: "var(--font-sans)",
+                fontSize: "1.15rem",
+                fontStyle: "italic",
+                color: "#e2e8f0",
+                lineHeight: "1.8",
+                margin: "0 0 1.5rem 0"
+              }}>
+                "{TESTIMONIALS[activeTestimonial].quote}"
+              </p>
+              <div>
+                <h4 style={{ fontFamily: "var(--font-nevera)", fontSize: "1.2rem", margin: 0, textTransform: "uppercase" }}>
+                  {TESTIMONIALS[activeTestimonial].author}
+                </h4>
+                <p style={{ fontFamily: "var(--font-mono)", fontSize: "0.85rem", color: "rgba(255,255,255,0.5)", margin: "0.2rem 0 0 0" }}>
+                  {TESTIMONIALS[activeTestimonial].role}
+                </p>
+              </div>
+            </div>
+          </div>
+        </StageCard>
+
+        {/* Stage 6: Contact Call to Action */}
+        <StageCard isActive={activeSectionIdx === 5}>
+          <div style={{
+            backgroundColor: "#000000",
+            color: "#ffffff",
+            borderRadius: "24px",
+            padding: "3.2rem 2.2rem",
+            textAlign: "center",
+            width: "100%",
+            boxShadow: "0 30px 60px rgba(0,0,0,0.3)",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "1.4rem"
+          }}>
+            <p style={stageBadgeStyle}>06 / GET IN TOUCH</p>
+            <h2 style={{
+              fontFamily: "var(--font-nevera)",
+              fontSize: "clamp(2rem, 5vw, 3.8rem)",
+              margin: 0,
               textTransform: "uppercase",
-              transition: "transform 0.3s ease"
-            }}
-          >
-            GET IN TOUCH →
-          </a>
-        </div>
+              lineHeight: "1.05"
+            }}>
+              {CONTACT_CTA.headline}
+            </h2>
+            <p style={{
+              fontFamily: "var(--font-sans)",
+              fontSize: "1.1rem",
+              color: "rgba(255,255,255,0.75)",
+              maxWidth: "50ch",
+              margin: 0
+            }}>
+              {CONTACT_CTA.subtext}
+            </p>
+            <a
+              href="/contact"
+              style={{
+                display: "inline-block",
+                marginTop: "0.8rem",
+                backgroundColor: "#ffffff",
+                color: "#000000",
+                padding: "1rem 2.5rem",
+                borderRadius: "100px",
+                fontFamily: "var(--font-mono)",
+                fontWeight: "bold",
+                fontSize: "0.95rem",
+                letterSpacing: "0.1em",
+                textDecoration: "none",
+                textTransform: "uppercase",
+                boxShadow: "0 10px 25px rgba(255,255,255,0.2)",
+                transition: "transform 0.3s ease"
+              }}
+            >
+              GET IN TOUCH →
+            </a>
+          </div>
+        </StageCard>
 
       </div>
     </div>
   );
 }
+
+// StageCard Component for 3D Deck Transitions
+function StageCard({ isActive, children }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        opacity: isActive ? 1 : 0,
+        transform: isActive ? "scale(1) translateY(0px) rotateX(0deg)" : "scale(0.92) translateY(40px) rotateX(-5deg)",
+        pointerEvents: isActive ? "all" : "none",
+        transition: "all 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
+        willChange: "transform, opacity"
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+const stageBadgeStyle = {
+  display: "inline-block",
+  fontFamily: "var(--font-mono)",
+  fontSize: "0.75rem",
+  color: "rgba(255, 255, 255, 0.6)",
+  border: "1px solid rgba(255, 255, 255, 0.2)",
+  borderRadius: "100px",
+  padding: "0.3rem 0.9rem",
+  letterSpacing: "0.2em",
+  textTransform: "uppercase",
+  marginBottom: "1.2rem"
+};
+
+const interactiveStatCardStyle = {
+  backgroundColor: "rgba(255, 255, 255, 0.06)",
+  border: "1px solid rgba(255, 255, 255, 0.15)",
+  borderRadius: "14px",
+  padding: "1.2rem 1.4rem"
+};
 
 export default function Work() {
   const pageRef      = useRef(null);
@@ -448,7 +549,7 @@ export default function Work() {
     const handleWheel = (e) => {
       targetRef.current += e.deltaY * 0.0012;
       if (targetRef.current < 0)    targetRef.current = 0;
-      if (targetRef.current > 6.0)  targetRef.current = 6.0;
+      if (targetRef.current > 6.5)  targetRef.current = 6.5;
     };
 
     const handleTouchStart = (e) => {
@@ -463,7 +564,7 @@ export default function Work() {
         touchStartY = e.touches[0].clientY;
         targetRef.current += deltaY * 0.0025;
         if (targetRef.current < 0)   targetRef.current = 0;
-        if (targetRef.current > 6.0) targetRef.current = 6.0;
+        if (targetRef.current > 6.5) targetRef.current = 6.5;
       }
     };
 
@@ -502,8 +603,8 @@ export default function Work() {
       {/* 3D WebGL Monochromatic Portal (In Front of Text) */}
       <AwwwardsCarousel progressRef={progressRef} />
 
-      {/* Work & Portfolio Content Section (Appears after portal scroll) */}
-      <WorkContentOverlay progressRef={progressRef} />
+      {/* Work & Portfolio Interactive 3D Scroll Deck */}
+      <InteractiveWorkDeck progressRef={progressRef} targetRef={targetRef} />
     </main>
   );
 }
