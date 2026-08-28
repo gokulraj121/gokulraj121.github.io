@@ -6,50 +6,6 @@ import { Environment } from "@react-three/drei";
 import * as THREE from "three";
 import QuantumMatrix from "./QuantumMatrix";
 import Monolith from "./Monolith";
-import ExitPortal from "./ExitPortal";
-import WaterShader from "./WaterShader";
-
-// ── Emission Lights that illuminate the water surface ───────────────────────
-function WaterLights({ progressRef }) {
-  const light1Ref = useRef();
-  const light2Ref = useRef();
-  const light3Ref = useRef();
-
-  useFrame((state) => {
-    const t = state.clock.elapsedTime;
-    if (!progressRef) return;
-    const p = progressRef.current;
-    const intensity = Math.min(Math.max((p - 5.8) / 0.8, 0), 1.0);
-
-    // Slowly orbiting blue-white key light above the ocean
-    if (light1Ref.current) {
-      light1Ref.current.intensity = intensity * 12.0;
-      light1Ref.current.position.set(
-        Math.sin(t * 0.3) * 6, 5, Math.cos(t * 0.3) * 4 - 8
-      );
-    }
-    // Cyan fill light from side
-    if (light2Ref.current) {
-      light2Ref.current.intensity = intensity * 8.0;
-      light2Ref.current.position.set(
-        Math.cos(t * 0.2) * 8, 3, Math.sin(t * 0.2) * 5 - 8
-      );
-    }
-    // Deep blue under-glow for caustic reflection depth
-    if (light3Ref.current) {
-      light3Ref.current.intensity = intensity * 6.0;
-      light3Ref.current.position.set(0, -1, -8);
-    }
-  });
-
-  return (
-    <>
-      <pointLight ref={light1Ref} color="#4ab8ff" intensity={0} distance={30} decay={1.5} />
-      <pointLight ref={light2Ref} color="#00d4ff" intensity={0} distance={25} decay={1.5} />
-      <pointLight ref={light3Ref} color="#0055ff" intensity={0} distance={20} decay={2.0} />
-    </>
-  );
-}
 
 function PortalZoomScene({ progressRef }) {
   const groupRef = useRef();
@@ -59,14 +15,6 @@ function PortalZoomScene({ progressRef }) {
   useFrame((state) => {
     if (progressRef) {
       const scrollProgress = progressRef.current;
-
-      // Remap: portal progress goes from 0→1 between scroll 0.35→1.0
-      const portalProgress = THREE.MathUtils.clamp(
-        (scrollProgress - 0.35) / (1.0 - 0.35),
-        0.0,
-        1.0
-      );
-
       const time = state.clock.elapsedTime;
 
       // Phase 1: Initial Opening Portal Zoom (0.35 -> 1.0)
@@ -89,16 +37,6 @@ function PortalZoomScene({ progressRef }) {
           groupRef.current.visible = portalFade > 0.01;
         }
       } 
-      // Phase 3: Exit Camera Zoom after book closes (p >= 5.0)
-      else if (scrollProgress >= 5.0) {
-        const exitProgress = THREE.MathUtils.clamp((scrollProgress - 5.0) / 1.5, 0.0, 1.0);
-        const targetCamZ = THREE.MathUtils.lerp(8.0, -38.0, exitProgress);
-
-        targetCamPos.current.set(0, 0, targetCamZ);
-        targetCamRot.current.set(0, 0, exitProgress * 0.15);
-
-        if (groupRef.current) groupRef.current.visible = false;
-      }
       // Phase 2: Dynamic WebGL Camera Choreography while book is open (1.0 -> 5.0)
       else {
         if (groupRef.current) groupRef.current.visible = false;
@@ -122,12 +60,12 @@ function PortalZoomScene({ progressRef }) {
           // Stage 03 (Process): Dynamic High Diagonal Angle + Mouse Response
           targetCamPos.current.set(6 + mouseX + Math.sin(time * 0.4) * 0.5, 2.5 + mouseY + Math.cos(time * 0.4) * 0.3, -26);
           targetCamRot.current.set(-0.2 + mouseRX, -0.4 + mouseRY, 0.05);
-        } else if (deckP < 4.8) {
+        } else if (deckP < 4.5) {
           // Stage 04 (Privacy): Dramatic Zoom Focus + Mouse Response
           targetCamPos.current.set(mouseX + Math.sin(time * 0.6) * 0.4, mouseY + Math.cos(time * 0.6) * 0.3, -20);
           targetCamRot.current.set(mouseRX, mouseRY, Math.sin(time * 0.3) * 0.04);
         } else {
-          // Stage 05 (Contact): Frontal Magnetic View + Mouse Response
+          // Stage 05 (Contact & Finale): Frontal Magnetic View + Mouse Response
           targetCamPos.current.set(mouseX + Math.sin(time * 0.8) * 0.5, mouseY + Math.cos(time * 0.8) * 0.4, -22);
           targetCamRot.current.set(mouseRX, mouseRY, 0);
         }
@@ -146,15 +84,6 @@ function PortalZoomScene({ progressRef }) {
       <group ref={groupRef}>
         <QuantumMatrix />
       </group>
-      
-      {/* Brand-New Second Exit Portal Component (Triggers when book closes) */}
-      <ExitPortal progressRef={progressRef} />
-
-      {/* Dark Obsidian GLSL Water Shader — fades into the black void after the exit portal */}
-      <WaterShader progressRef={progressRef} />
-
-      {/* Emission Point Lights that illuminate the water surface */}
-      <WaterLights progressRef={progressRef} />
 
       {/* Ambient & Directional Lights */}
       <ambientLight intensity={1.5} />

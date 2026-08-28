@@ -80,8 +80,8 @@ export default function Contact() {
             <LiquidGlassButton href="mailto:rajgokul204@gmail.com">
               Gmail
             </LiquidGlassButton>
-            <LiquidGlassButton href="https://discord.gg/YRuMt9v5cr" target="_blank" rel="noopener noreferrer">
-              Discord
+            <LiquidGlassButton href="https://www.linkedin.com/in/gokulraj121" target="_blank" rel="noopener noreferrer">
+              LinkedIn
             </LiquidGlassButton>
             <LiquidGlassButton href="https://github.com/gokulraj121" target="_blank" rel="noopener noreferrer">
               GitHub
@@ -89,18 +89,20 @@ export default function Contact() {
             <LiquidGlassButton href="https://www.reddit.com/r/Buildora/" target="_blank" rel="noopener noreferrer">
               Reddit
             </LiquidGlassButton>
+            <LiquidGlassButton href="https://discord.gg/YRuMt9v5cr" target="_blank" rel="noopener noreferrer">
+              Discord
+            </LiquidGlassButton>
           </div>
         </div>
 
-        {/* ─── RIGHT: VOICE AGENT ─── */}
+        {/* ─── RIGHT: VOICE AGENT WITH ORBITING 3D SATELLITES ─── */}
         <div className={styles.rightCol}>
           <div className="agent-reveal">
-            <VoiceAgent onClick={() => window.location.href = "mailto:rajgokul204@gmail.com"} />
+            <VoiceAgent />
           </div>
         </div>
 
       </div>
-
     </main>
   );
 }

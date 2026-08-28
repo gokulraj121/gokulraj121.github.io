@@ -109,9 +109,11 @@ export default function Header() {
         />
       </div>
 
-      <div className={styles.headerHint}>
-        {pathname === "/" ? "[ Click Swarm to Interact ]" : "[ VGR / Digital Experiments ]"}
-      </div>
+      {pathname === "/" && (
+        <div className={styles.headerHint}>
+          [ Click Swarm to Interact ]
+        </div>
+      )}
 
       <div 
         className={styles.headerButtonWrapper} 

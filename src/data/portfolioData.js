@@ -21,29 +21,29 @@ export const CORE_FOCUS = [
 
 export const CLIENT_PRIVACY_NOTE = {
   title: "A Note on Client Privacy & NDAs",
-  content: `My clients are small business owners, local vendors, and independent shops. I build internal dashboards, custom storefronts, and digital tools that handle their daily operations and livelihoods. Because these tools are proprietary and highly sensitive, my clients do not grant permission for their internal platforms or websites to be publicly showcased in a portfolio. I adhere strictly to these NDAs to protect my clients. While you won't see glossy screenshots of their data here, my methodology, services, and the words of my clients below speak to the quality and impact of my work.`,
+  content: `I adhere strictly to client confidentiality and NDAs to protect proprietary business operations. For clients such as Ajith (Gas Agency), Mohanraj (Real Estate), and Thiru Murugan (Personal Portfolio), they have explicitly granted permission to showcase notes regarding project scope and feedback in my portfolio, while keeping all internal operational dashboards, backend infrastructure, and sensitive customer data confidential.`,
 };
 
 export const PROCESS_STEPS = [
   {
     step: "01",
     title: "Listen & Understand",
-    desc: "We sit down (virtually or locally) and discuss your business. I learn about your customers, your pain points, and what you actually need an app or website to do.",
+    desc: "We sit down (virtually or locally) and discuss your business. I learn about your operations, pain points, and core digital requirements.",
   },
   {
     step: "02",
     title: "Map & Wireframe",
-    desc: "Before any coding happens, I create simple blueprints of the screens. This ensures we are perfectly aligned on how the tool will work before making it look pretty.",
+    desc: "Before any coding happens, I create blueprints and architecture flows to ensure alignment on workflow logic and system capabilities.",
   },
   {
     step: "03",
     title: "Design & Review",
-    desc: "I craft clean, modern, and accessible interfaces that represent your brand. We review the prototypes together and make adjustments based on your feedback.",
+    desc: "I craft clean, modern, and high-performance interfaces tailored to your brand. We iterate prototypes together based on your feedback.",
   },
   {
     step: "04",
     title: "Develop & Handover",
-    desc: "I write clean, fast Next.js/React code to bring the designs to life, ensuring everything works perfectly on mobile phones and desktop computers.",
+    desc: "I build robust, lightning-fast web applications with clean code architecture, ensuring complete responsiveness and smooth production deployment.",
   },
 ];
 
@@ -51,44 +51,47 @@ export const SERVICES = [
   {
     icon: "✦",
     title: "UI Design",
-    items: ["Custom Storefronts", "Brand Identity", "Mobile App UI", "Dark/Light Modes", "Accessible Layouts"],
+    items: ["Custom Web Apps", "Business Portals", "Responsive Dashboards", "Modern Layouts", "Accessible Interfaces"],
   },
   {
     icon: "◈",
-    title: "UX Research",
-    items: ["Customer Interviews", "Competitor Research", "Easy Navigation", "Store Architecture", "Checkout Optimization"],
+    title: "UX & System Architecture",
+    items: ["Workflow Mapping", "CRM Architecture", "Inventory & Stock Logic", "Billing Workflows", "User Journey Flow"],
   },
   {
     icon: "⬡",
     title: "Prototyping",
-    items: ["Figma Mockups", "Interactive Flows", "Clickable Prototypes", "Micro-animations", "Client Presentations"],
+    items: ["Interactive Prototypes", "Custom Flows", "Client Walkthroughs", "Design Systems", "UI Micro-interactions"],
   },
   {
     icon: "</>",
-    title: "Web Development",
-    items: ["React / Next.js", "Fast Load Times", "Responsive Design", "SEO Best Practices", "Clean Code Architecture"],
+    title: "Full Web Development",
+    items: ["React / Next.js", "Warehouse & CRM Systems", "Billing Solutions", "Real Estate Portals", "Custom Portfolios"],
   },
 ];
 
 export const TESTIMONIALS = [
   {
-    quote: "VGR helped our local bakery move into the digital age. He designed a beautiful, easy-to-use custom ordering site that our older customers have absolutely no trouble using. Highly recommended!",
-    author: "Sarah Jenkins",
-    role: "Owner, The Corner Bakery",
+    author: "Ajith",
+    role: "Proprietor, Gas Agency",
+    project: "Website, CRM, Warehouse & Stock Maintenance, Billing System",
+    quote: "Gokul built a complete web platform for our gas agency including our CRM, warehouse management, live stock maintenance, and billing system. It streamlined our daily logistics and eliminated manual tracking errors.",
   },
   {
-    quote: "I needed a simple dashboard to track inventory for my vendor stall. VGR sat down, listened to exactly what I needed, and built a UI that is so much better than the messy spreadsheets I was using.",
-    author: "Marcus Chen",
-    role: "Independent Retail Vendor",
+    author: "Mohanraj",
+    role: "Founder & Realtor",
+    project: "Real Estate Website & Property Showcase",
+    quote: "Gokul created a modern, high-performance real estate website for my business. The property listings, sleek aesthetics, and smooth navigation make presenting real estate assets to prospective buyers seamless.",
   },
   {
-    quote: "Our online boutique feels just as premium as our physical shop now. VGR's design process was clear, and he respected our brand's unique privacy needs throughout the entire project.",
-    author: "Elena Rostova",
-    role: "Founder, E&R Boutique",
+    author: "Thiru Murugan",
+    role: "Professional Client",
+    project: "Personal Portfolio Website",
+    quote: "I needed a standout personal portfolio to present my work and professional profile. Gokul delivered a beautifully crafted, highly responsive portfolio that perfectly captures my vision.",
   },
 ];
 
 export const CONTACT_CTA = {
-  headline: "Let's build your digital presence.",
-  subtext: "Have a shop that needs an online storefront, or a business that needs a custom tool? Let's talk.",
+  headline: "Let's build your digital solution.",
+  subtext: "Have a business that needs a custom CRM, warehouse management tool, or high-converting web platform? Let's talk.",
 };

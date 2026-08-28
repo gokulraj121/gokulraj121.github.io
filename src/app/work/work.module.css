@@ -115,3 +115,180 @@
     display: none;
   }
 }
+
+/* ─── STAGE 2: INTERACTIVE DEEP DIVE & NEXT STAGE HUB ─────────────────────── */
+.deepDiveSection {
+  position: relative;
+  z-index: 40;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem 8rem 1.5rem;
+  animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stageHeader {
+  text-align: center;
+  margin-bottom: 3.5rem;
+}
+
+.stageTag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  color: #000000;
+  border: 1px solid #000000;
+  border-radius: 100px;
+  padding: 0.35rem 1.2rem;
+  margin-bottom: 1.2rem;
+  background: #ffffff;
+}
+
+.stageTitle {
+  font-family: var(--font-nevera);
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  line-height: 1;
+  color: #000000;
+  margin: 0 0 1rem 0;
+  letter-spacing: -0.02em;
+}
+
+.stageDesc {
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  color: #555555;
+  max-width: 60ch;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ─── Client Case Study Interactive Showcase ─────────────────────────────── */
+.caseStudyGrid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 2rem;
+  background: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 24px;
+  padding: 2.5rem;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.06);
+  margin-bottom: 4rem;
+}
+
+@media (max-width: 960px) {
+  .caseStudyGrid {
+    grid-template-columns: 1fr;
+    padding: 1.5rem;
+  }
+}
+
+.clientNav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.clientNavBtn {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 0.5rem 1.2rem;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1.5px solid #000000;
+}
+
+.clientNavBtnActive {
+  background: #000000;
+  color: #ffffff;
+}
+
+.clientNavBtnInactive {
+  background: #ffffff;
+  color: #000000;
+}
+
+.clientNavBtnInactive:hover {
+  background: #f0f0f0;
+}
+
+.interactiveWidgetBox {
+  background: #f8f9fa;
+  border: 1.5px solid #000000;
+  border-radius: 18px;
+  padding: 1.8rem;
+  display: flex;
+  flex-direction: column;
+  justifyContent: space-between;
+  min-height: 380px;
+}
+
+/* ─── Next Pages Portal Grid ─────────────────────────────────────────────── */
+.portalsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.8rem;
+  margin-top: 3rem;
+}
+
+.portalCard {
+  background: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 20px;
+  padding: 2.2rem;
+  display: flex;
+  flex-direction: column;
+  justifyContent: space-between;
+  text-decoration: none;
+  color: #000000;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+}
+
+.portalCard:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 25px 50px rgba(0,0,0,0.12);
+  background: #000000;
+  color: #ffffff;
+}
+
+.portalCard:hover .portalTag {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.portalCard:hover .portalArrow {
+  transform: translateX(6px);
+}
+
+.portalTag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  border: 1px solid #000000;
+  border-radius: 100px;
+  padding: 0.3rem 0.9rem;
+  margin-bottom: 1.2rem;
+  width: fit-content;
+  transition: all 0.3s ease;
+}
+
+.portalArrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-weight: bold;
+  font-size: 1.2rem;
+  margin-top: 1.5rem;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
