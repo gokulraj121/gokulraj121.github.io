@@ -21,20 +21,15 @@ const ringFrag = `
     vec2 p = vUv * 2.0 - 1.0;
     float dist = length(p);
     
-    // Sleek, refined portal ring
+    // Bold pitch black portal ring
     float radius = 0.65;
     float d = abs(dist - radius);
     
-    // Refined black ring profile with subtle falloff
-    float core = smoothstep(0.03, 0.02, d);
-    float glow = smoothstep(0.05, 0.03, d) * 0.4;
+    float ringAlpha = smoothstep(0.12, 0.0, d);
     
-    vec3 col = vec3(0.0); // Pure pitch black
-    
-    // Cut out the inner void perfectly
-    if (dist < 0.58) discard;
+    if (dist < 0.48 || dist > 0.82) discard;
 
-    gl_FragColor = vec4(col, core + glow);
+    gl_FragColor = vec4(0.0, 0.0, 0.0, ringAlpha * 1.0);
   }
 `;
 
@@ -52,7 +47,7 @@ const partVert = `
     
     float dist = length(p.xy);
     // Inner particles spin faster and opposite to outer particles
-    float speed = (dist < 3.25) ? 1.5 : -0.8; 
+    float speed = (dist < 3.25) ? 1.8 : -1.0; 
     
     float angle = uTime * speed * 0.5;
     float c = cos(angle), s = sin(angle);
@@ -61,10 +56,10 @@ const partVert = `
     p.x = x; p.y = y;
     
     // Gentle z-axis floating
-    p.z += sin(uTime * 2.0 + aPhase) * 0.1;
+    p.z += sin(uTime * 2.0 + aPhase) * 0.15;
     
     vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
-    gl_PointSize = aSize * (350.0 / -mvPosition.z);
+    gl_PointSize = aSize * (600.0 / -mvPosition.z);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -76,9 +71,9 @@ const partFrag = `
     float r = dot(p, p);
     if (r > 1.0) discard;
     
-    // Soft black particle dot
+    // Solid pitch black particle dot
     float alpha = smoothstep(1.0, 0.0, r);
-    gl_FragColor = vec4(vColor, alpha * 0.9);
+    gl_FragColor = vec4(0.0, 0.0, 0.0, alpha);
   }
 `;
 
@@ -97,10 +92,10 @@ export default function QuantumMatrix() {
     const c = new Float32Array(num * 3);
     const s = new Float32Array(num);
     const ph = new Float32Array(num);
-    
+
     for (let i = 0; i < num; i++) {
       const angle = Math.random() * Math.PI * 2;
-      
+
       let r;
       if (Math.random() > 0.5) {
         // Inside (radius between 2.9 and 3.15)
@@ -109,18 +104,18 @@ export default function QuantumMatrix() {
         // Outside (radius between 3.35 and 4.2)
         r = 3.35 + Math.pow(Math.random(), 1.5) * 0.85;
       }
-      
+
       const z = (Math.random() - 0.5) * 0.2;
-      
-      p[i*3] = Math.cos(angle) * r;
-      p[i*3+1] = Math.sin(angle) * r;
-      p[i*3+2] = z;
-      
+
+      p[i * 3] = Math.cos(angle) * r;
+      p[i * 3 + 1] = Math.sin(angle) * r;
+      p[i * 3 + 2] = z;
+
       // Pure pitch black particle colors
-      c[i*3] = 0.0;
-      c[i*3+1] = 0.0;
-      c[i*3+2] = 0.0;
-      
+      c[i * 3] = 0.0;
+      c[i * 3 + 1] = 0.0;
+      c[i * 3 + 2] = 0.0;
+
       s[i] = 0.04 + Math.random() * 0.08;
       ph[i] = Math.random() * Math.PI * 2;
     }
