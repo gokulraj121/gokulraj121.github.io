@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gokul Raj V (vgr) — UI/UX Designer Portfolio &amp; CV</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- Cinematic Word-by-Word UI/UX Preloader -->
+    <div id="preloader" class="preloader" role="status" aria-label="Loading vgr portfolio">
+      <div class="preloader-grid" aria-hidden="true"></div>
+
+      <div class="preloader-hud preloader-hud-top" aria-hidden="true">
+        <span id="preloader-step" class="hud-mono">01 / 04</span>
+        <span class="hud-mono">UI/UX · FIGMA · 3D MOTION</span>
+      </div>
+
+      <div class="cinematic-stage" aria-live="polite">
+        <span id="preloader-word" class="cinematic-word"></span>
+        <span id="preloader-sub" class="cinematic-sub"></span>
+      </div>
+
+      <div class="preloader-hud preloader-hud-bottom">
+        <div class="hud-track" aria-hidden="true">
+          <div id="preloader-track-fill" class="hud-track-fill"></div>
+        </div>
+        <button id="preloader-skip" type="button" class="preloader-skip">Skip →</button>
+      </div>
+    </div>
+
+    <!-- WebGL Outward Radiating Shader Light (Morphs from Circle to "Hey there, it's vgr.") -->
+    <canvas id="shader-light-canvas" class="shader-light-canvas" aria-hidden="true"></canvas>
+
+    <!-- Center Hit Target (Clickable after one-time auto-greeting completes) -->
+    <button
+      id="center-light-trigger"
+      type="button"
+      class="center-light-trigger"
+      aria-label="Replay center light greeting"
+    ></button>
+
+    <header class="site-header">
+      <div class="header-bar">
+        <!-- Left side: Custom geometric vgr emblem & editorial gokulraj wordmark -->
+        <a href="#" class="brand" aria-label="Gokul Raj home">
+          <svg
+            class="brand-logo"
+            viewBox="0 0 60 40"
+            width="60"
+            height="40"
+            fill="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="vgr-tile-grad" x1="0" y1="0" x2="60" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#24252b" />
+                <stop offset="100%" stop-color="#0b0b0e" />
+              </linearGradient>
+              <linearGradient id="vgr-sheen" x1="0" y1="0" x2="0" y2="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <rect class="logo-tile" x="1.5" y="1.5" width="57" height="37" rx="12" fill="url(#vgr-tile-grad)" />
+            <rect x="2" y="2" width="56" height="36" rx="11.5" stroke="url(#vgr-sheen)" stroke-width="1" />
+            <!-- Custom geometric V · G · R vector strokes -->
+            <path
+              class="logo-mark-stroke"
+              d="M11 14.5L16.2 26L21.4 14.5"
+              stroke="#FFFFFF"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              class="logo-mark-stroke"
+              d="M35.5 16.4C34.4 14.8 32.8 14 30.8 14C27.9 14 26 16.3 26 20.1C26 23.9 27.9 26.2 31 26.2C33.4 26.2 35.1 24.8 35.4 22.2H31.2"
+              stroke="#FFFFFF"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              class="logo-mark-stroke"
+              d="M41 26V14.5H45.2C47.3 14.5 48.6 15.7 48.6 17.7C48.6 19.6 47.4 20.7 45.4 20.9L48.7 26"
+              stroke="#FFFFFF"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle class="logo-dot" cx="51" cy="11.5" r="2.4" fill="#FF4D29" />
+          </svg>
+          <span class="brand-wordmark">
+            <span class="wm-first">gokul</span><em class="wm-last">raj</em><span class="wordmark-dot">.</span>
+          </span>
+        </a>
+
+        <!-- Right side: Nav links + buttons together inside Bumpy Apple Liquid Glass container -->
+        <div class="header-panda-shell">
+          <!-- Lightweight expressive Panda mascot (Tran Mau Tri Tam inspired) -->
+          <div class="panda-track" aria-hidden="true">
+            <div class="panda-mover">
+              <span class="panda-shadow"></span>
+              <svg
+                class="panda-svg"
+                viewBox="0 0 44 44"
+                width="34"
+                height="34"
+                fill="none"
+              >
+                <!-- FRONT VIEW PANDA (peek, pause & surprised jump) -->
+                <g class="panda-view-front">
+                  <circle cx="13.5" cy="12" r="5" fill="var(--panda-ink, #222225)" />
+                  <circle cx="30.5" cy="12" r="5" fill="var(--panda-ink, #222225)" />
+
+                  <ellipse class="panda-foot panda-foot-l" cx="17" cy="40.4" rx="4.0" ry="3.0" fill="var(--panda-ink, #222225)" />
+                  <ellipse class="panda-foot panda-foot-r" cx="27" cy="40.4" rx="4.0" ry="3.0" fill="var(--panda-ink, #222225)" />
+
+                  <path
+                    d="M9.5 31.5C9.5 19.5 14 12.2 22 12.2C30 12.2 34.5 19.5 34.5 31.5C34.5 36.2 31.6 38.2 22 38.2C12.4 38.2 9.5 36.2 9.5 31.5Z"
+                    fill="var(--panda-fill, #ffffff)"
+                    stroke="var(--panda-ink, #222225)"
+                    stroke-width="2.5"
+                    stroke-linejoin="round"
+                  />
+
+                  <g class="panda-eyes">
+                    <ellipse cx="16.8" cy="24.5" rx="3.6" ry="4.2" transform="rotate(-14 16.8 24.5)" fill="var(--panda-ink, #222225)" />
+                    <ellipse cx="27.2" cy="24.5" rx="3.6" ry="4.2" transform="rotate(14 27.2 24.5)" fill="var(--panda-ink, #222225)" />
+                    <circle cx="17.3" cy="23.9" r="1.15" fill="var(--panda-fill, #ffffff)" />
+                    <circle cx="26.7" cy="23.9" r="1.15" fill="var(--panda-fill, #ffffff)" />
+                  </g>
+
+                  <ellipse cx="22" cy="28" rx="1.6" ry="1.15" fill="var(--panda-ink, #222225)" />
+                  <path
+                    class="panda-mouth-smile"
+                    d="M19.8 30.8C20.7 32 23.3 32 24.2 30.8"
+                    stroke="var(--panda-ink, #222225)"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                  />
+                  <ellipse
+                    class="panda-mouth-o"
+                    cx="22"
+                    cy="31.3"
+                    rx="1.6"
+                    ry="2.0"
+                    fill="var(--panda-ink, #222225)"
+                  />
+                </g>
+
+                <!-- SIDE-VIEW PANDA (running right; flipped horizontally when running left!) -->
+                <g class="panda-view-side">
+                  <!-- Dark round ear on top -->
+                  <circle cx="25.5" cy="12" r="4.8" fill="var(--panda-ink, #222225)" />
+
+                  <!-- Far & near stubby dark feet -->
+                  <ellipse class="panda-foot panda-foot-r" cx="16.5" cy="40.4" rx="3.9" ry="2.9" fill="var(--panda-ink, #222225)" />
+                  <ellipse class="panda-foot panda-foot-l" cx="27" cy="40.4" rx="4.1" ry="3.0" fill="var(--panda-ink, #222225)" />
+
+                  <!-- Tiny round white tail -->
+                  <circle cx="8.2" cy="31" r="2.6" fill="var(--panda-fill, #ffffff)" stroke="var(--panda-ink, #222225)" stroke-width="2" />
+
+                  <!-- Chubby marshmallow side body facing RIGHT -->
+                  <path
+                    d="M10 31.5C10 19.5 14.8 12.2 23.2 12.2C30.8 12.2 35.2 19.2 35.2 30.8C35.2 36.2 31.8 38.2 22.6 38.2C13.4 38.2 10 36.2 10 31.5Z"
+                    fill="var(--panda-fill, #ffffff)"
+                    stroke="var(--panda-ink, #222225)"
+                    stroke-width="2.5"
+                    stroke-linejoin="round"
+                  />
+
+                  <!-- Classic panda dark shoulder band -->
+                  <path
+                    d="M17.5 18.5C21.2 19.2 23.8 25.5 23.2 37.8H17C16.2 27.5 16 21 17.5 18.5Z"
+                    fill="var(--panda-ink, #222225)"
+                    opacity="0.92"
+                  />
+
+                  <!-- Sideways dark eye patch + sparkling eye -->
+                  <ellipse cx="30" cy="24" rx="3.2" ry="4" transform="rotate(8 30 24)" fill="var(--panda-ink, #222225)" />
+                  <circle cx="30.8" cy="23.4" r="1.1" fill="var(--panda-fill, #ffffff)" />
+
+                  <!-- Tiny nose & happy running smile on front edge -->
+                  <ellipse cx="35.1" cy="27.2" rx="1.45" ry="1.1" fill="var(--panda-ink, #222225)" />
+                  <path
+                    d="M31.6 30.2C32.7 31.2 34 31 34.8 29.8"
+                    stroke="var(--panda-ink, #222225)"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="header-inner">
+          <nav aria-label="Primary" class="primary-nav">
+            <ul>
+              <li><a href="#about">About</a></li>
+              <li><a href="#work">Work</a></li>
+              <li><a href="#tools">Tools</a></li>
+              <li><a href="#hire">Hire Me</a></li>
+              <li><a href="#contact">Contact</a></li>
+            </ul>
+          </nav>
+
+          <div class="header-actions">
+            <button
+              id="header-ai-voice-btn"
+              type="button"
+              class="header-ai-voice-btn"
+              hidden
+              aria-pressed="true"
+              aria-label="Turn AI voice off"
+              title="AI Voice On"
+            >
+              <svg class="icon-mic-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" y1="19" x2="12" y2="22" />
+              </svg>
+              <svg class="icon-mic-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="2" y1="2" x2="22" y2="22" />
+                <path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2" />
+                <path d="M5 10v2a7 7 0 0 0 12 5" />
+                <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" />
+                <path d="M9 9v3a3 3 0 0 0 5.12 2.12" />
+                <line x1="12" y1="19" x2="12" y2="22" />
+              </svg>
+              <span class="header-ai-voice-label">Voice On</span>
+            </button>
+
+            <button
+              id="header-sound-btn"
+              type="button"
+              class="header-sound-btn"
+              aria-label="Turn sound off"
+              aria-pressed="true"
+              title="Sound On"
+            >
+              <span class="sound-wave-box" aria-hidden="true">
+                <svg class="sound-wave-svg sound-wave-active" viewBox="0 0 28 16" width="24" height="14" fill="none">
+                  <path
+                    class="sound-wave-path"
+                    d="M0 8 Q3.5 2 7 8 T14 8 T21 8 T28 8 T35 8 T42 8"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                <svg class="sound-wave-svg sound-wave-flat" viewBox="0 0 28 16" width="24" height="14" fill="none">
+                  <line
+                    x1="2"
+                    y1="8"
+                    x2="26"
+                    y2="8"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
+              <span class="header-sound-label">Sound On</span>
+            </button>
+
+            <button
+              id="mobile-menu-btn"
+              type="button"
+              class="btn-menu"
+              aria-expanded="false"
+              aria-controls="mobile-nav"
+              aria-label="Open navigation menu"
+            >
+              <span class="menu-bars" aria-hidden="true">
+                <span></span>
+                <span></span>
+              </span>
+            </button>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <nav
+        id="mobile-nav"
+        aria-label="Mobile"
+        class="mobile-nav"
+        hidden
+      >
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#work">Work</a></li>
+          <li><a href="#tools">Tools</a></li>
+          <li><a href="#hire">Hire Me</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main-content" class="page-main">
+      <section id="hero" class="hero">
+        <div class="hero-top-split">
+          <h1 class="hero-display hero-display-left">
+            Great products<br />
+            win on UX.
+          </h1>
+          <p class="hero-display hero-display-right" aria-label="I make yours convert, stand out, feel alive">
+            I make<br />
+            yours
+            <span class="scroll-word-mask" aria-hidden="true">
+              <span class="scroll-word-track">
+                <span>convert.</span>
+                <span>stand out.</span>
+                <span>feel alive.</span>
+                <span>convert.</span>
+              </span>
+            </span>
+          </p>
+        </div>
+
+        <div class="hero-bottom-sentence">
+          <p>
+            I turn complex products into intuitive, high-converting interfaces —
+            crafted in Figma with 3D depth and motion that sets your brand apart.
+          </p>
+        </div>
+      </section>
+
+      <!-- About Page (Portrait & Editorial Studio Backdrop) -->
+      <section id="about" class="about-page">
+        <div id="about-orbit-root" class="about-orbit-root"></div>
+      </section>
+
+      <!-- About Details Page (Container-free GSAP Scroll Choreography) -->
+      <section id="about-details" class="about-details-page" aria-label="About Gokul Raj V Details">
+        <div id="about-details-root"></div>
+      </section>
+
+      <!-- Work Page -->
+      <section id="work" class="work-page">
+        <div class="work-page-header">
+          <div>
+            <p class="next-eyebrow">Selected Work · 02</p>
+            <h2 class="next-title">Products built to convert &amp; feel alive.</h2>
+          </div>
+        </div>
+
+        <div id="work-folders-root" class="work-folders-root"></div>
+        <p class="work-folders-hint">
+          Hover to lean · Click folder to fan files · Click any file or ··· for Case Study
+        </p>
+      </section>
+
+      <!-- Tools, Skills & Process Page (GSAP Scroll-Animated Showcase) -->
+      <section id="tools" class="tools-page" aria-label="Design Tools and Capabilities">
+        <div id="tools-showcase-root"></div>
+      </section>
+
+      <!-- Hire Me Page (Freelance & Full-Time Company Hiring) -->
+      <section id="hire" class="hire-page" aria-label="Hire Gokul Raj V">
+        <div id="hire-section-root"></div>
+      </section>
+
+      <!-- Contact Page (Interactive Tool-Wheel Contact Carousel) -->
+      <section id="contact" class="contact-page" aria-label="Contact Gokul Raj V">
+        <div id="contact-wheel-root"></div>
+      </section>
+    </main>
+
+    <!-- Native Accessible Case Study Modal -->
+    <dialog id="work-dialog" class="work-dialog" closedby="any" aria-labelledby="work-dialog-title">
+      <div class="work-dialog-inner">
+        <div class="work-dialog-top">
+          <span id="work-dialog-cat" class="work-tag"></span>
+          <button id="work-dialog-close" type="button" class="btn-icon" aria-label="Close case study">
+            Close
+          </button>
+        </div>
+
+        <h3 id="work-dialog-title" class="work-dialog-title"></h3>
+        <p id="work-dialog-meta" class="work-dialog-meta"></p>
+
+        <div id="work-dialog-preview" class="work-dialog-preview" aria-label="Interactive UI showcase preview"></div>
+
+        <p id="work-dialog-summary" class="work-dialog-summary"></p>
+
+        <div id="work-dialog-metrics" class="work-dialog-metrics"></div>
+
+        <div class="work-dialog-sections">
+          <div>
+            <h4>The Challenge</h4>
+            <p id="work-dialog-problem"></p>
+          </div>
+          <div>
+            <h4>Design &amp; Motion Process</h4>
+            <ul id="work-dialog-process"></ul>
+          </div>
+        </div>
+
+        <div id="work-dialog-tools" class="work-tools"></div>
+      </div>
+    </dialog>
+
+    <!-- Auto-hide Left Sidebar (peeks from left edge, reveals on hover/focus) -->
+    <aside class="left-sidebar" aria-label="Quick controls">
+      <button
+        id="sidebar-theme-btn"
+        type="button"
+        class="sidebar-icon-btn"
+        aria-label="Switch to dark mode"
+        title="Dark Mode"
+      >
+        <!-- Moon icon (shown in light mode) -->
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <!-- Sun icon (shown in dark mode) -->
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      </button>
+
+      <button
+        id="sidebar-agent-btn"
+        type="button"
+        class="sidebar-icon-btn"
+        aria-label="Call AI Portfolio Agent"
+        title="Ask vgr Agent"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l1.8 4.8L18.5 9.5l-4.7 1.7L12 16l-1.8-4.8L5.5 9.5l4.7-1.7L12 3z" />
+          <path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z" />
+        </svg>
+      </button>
+    </aside>
+
+    <!-- Floating AI Swarm Assistant Root (Activated from Side Menu) -->
+    <div id="swarm-agent-root"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
